@@ -8,9 +8,10 @@ This repository uses the following specification when generating daily Mass read
   1. Resolve the year as the current year in the `Europe/Malta` timezone.
   2. Generate the daily Mass reading article according to this specification.
   3. Generate a large `cover.png` with an exact 4:3 aspect ratio in a Sesame Street-style visual treatment. Use original fuzzy-puppet characters and a colorful children's educational television aesthetic; do not reproduce existing copyrighted characters.
-  4. Retrieve the Chinese reflection (`反省`) from `https://www.wanyouzhenyuan.cn/index.php?m=daily&stype=thought&date=YYYY-MM-DD`. Place the Chinese reflection first and its English translation immediately below it under `## 反省 | Reflection`.
-  5. Retrieve the papal reflection (`The words of the Popes`) from `https://www.vaticannews.va/en/word-of-the-day/YYYY/MM/DD.html`. Place a Chinese translation first and the English text immediately below it under `## 教宗的话 | The words of the Popes`.
-  6. End the article with the `## 每日一句 | Word of today` heading followed by a short bilingual golden verse selected from that day's readings.
+  4. Add the bilingual Gospel commentary summary for the day's selected Gospel passage as described in section 7a.
+  5. Retrieve the Chinese reflection (`反省`) from `https://www.wanyouzhenyuan.cn/index.php?m=daily&stype=thought&date=YYYY-MM-DD`. Place the Chinese reflection first and its English translation immediately below it under `## 反省 | Reflection`.
+  6. Retrieve the papal reflection (`The words of the Popes`) from `https://www.vaticannews.va/en/word-of-the-day/YYYY/MM/DD.html`. Place a Chinese translation first and the English text immediately below it under `## 教宗的话 | The words of the Popes`.
+  7. End the article with the `## 每日一句 | Word of today` heading followed by a short bilingual golden verse selected from that day's readings.
 - The month and day in the user's shorthand do not need leading zeroes. Always normalize both to two digits in URLs and filesystem paths. For example, `创建 9月8日读经` uses `2026-09-08`, `2026/09/08`, and `src/content/blog/readings/2026/09/08/` when the current Malta year is 2026.
 - This shorthand authorizes creating or updating only the target daily-reading directory and its `index.mdx` and `cover.png`. It does not by itself authorize a Git commit or push; those actions still require the exact authorization phrases defined in the GitHub conventions below.
 
@@ -104,6 +105,12 @@ For the Alleluia/Gospel Acclamation:
 - Include a scripture citation when the source gives one.
 - Chinese comes first, followed directly by English.
 
+## 7a. Bilingual Gospel commentary
+
+- Use the Gospel passage actually selected for the day, including its exact verse range. Find the corresponding commentary in the Studium Biblicum (思高圣经学会) volume [《福音》](https://collection.catholic.mt/books/Bible_Doctrine/%E6%80%9D%E9%AB%98%E5%9C%A3%E7%BB%8F%E5%8E%9F%E8%91%97%E8%AF%91%E9%87%8A%E7%89%88%E7%B3%BB%E5%88%97/09.%E7%A6%8F%E9%9F%B3.pdf) in the 思高圣经原著译释版系列. Read across page breaks if the note continues; do not include notes on adjacent passages unless they directly explain the selected verses.
+- After the English Gospel text and before `## 反省 | Reflection`, insert the bold label `**福音译释摘要 | Gospel Commentary**` as part of the Gospel section, not as a new H2. Write a faithful Chinese summary in your own words, followed immediately by its English translation. Keep this separate from the WanYou reflection. Do not reproduce the full commentary verbatim or present the summary as a quotation.
+- Credit the Studium Biblicum, cite the Gospel verses and printed book page range, and link 《福音》 to the same PDF with `#page=N`, where `N` is the verified, one-based PDF viewer page on which the relevant note begins (not the printed page number). For example, Matthew 11:28–30 starts on printed page 109, continues on page 110, and uses `#page=269`. Verify the page number for each passage; do not reuse the example page or guess. If the commentary or start page cannot be verified, flag the gap instead of inventing content or a page number.
+
 ## 8. Golden verse at the end
 
 - After the complete day's readings, randomly select one **short** sentence from that day's readings as the closing golden verse.
@@ -122,9 +129,9 @@ Example:
 
 ## 9. Daily-reading output scope
 
-- The daily reading article contains the Mass readings only.
+- The daily reading article contains the Mass readings and the supplementary material explicitly required by this specification, including the Gospel commentary in section 7a.
 - Do not include a homily, reflection, news item, image description, prayer, or source list in the reading body unless the user explicitly requests a separate artifact.
-- The shorthand command `创建 a月b日读经` explicitly requires the bilingual `反省 | Reflection` and `教宗的话 | The words of the Popes` sections described above; these sections are therefore included in the same article when that shorthand is used.
+- The shorthand command `创建 a月b日读经` explicitly requires the bilingual Gospel commentary summary, `反省 | Reflection`, and `教宗的话 | The words of the Popes` described above; include them in the same article when that shorthand is used.
 
 ## 10. MDX format in this repository
 
