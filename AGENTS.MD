@@ -114,7 +114,7 @@ For the Alleluia/Gospel Acclamation:
 ## 7b. Gospel commentary correction shorthand
 
 - When the user says `完善 a月b日译释`, use the current year in `Europe/Malta` and normalize the month and day to two digits to locate `src/content/blog/readings/YYYY/MM/DD/index.mdx`.
-- In `**福音译释摘要 | Gospel Commentary**`, proofread the Chinese text supplied by the user. Preserve the original wording and character forms, including Traditional Chinese. Limit changes to correcting garbled characters, unintended line breaks, and formatting. Update the corresponding English translation to faithfully reflect the corrected Chinese text.
+- The summary-writing rule in section 7a applies when creating new commentary. For this shorthand, proofread the Chinese text the user has already supplied in `**福音译释摘要 | Gospel Commentary**`. If the existing text was captured by OCR, compare it with the original source and correct verified recognition errors, unintended line breaks, and formatting in the MDX file. Preserve the wording and character forms of the supplied passage, including Traditional Chinese. Keep the scope to the passage already supplied and update the corresponding English translation to faithfully reflect the corrected Chinese text.
 - This shorthand requires explicit `commit to main` authorization before editing. After receiving it, apply the corrections and commit them directly to `main`. Limit the edit to the supplied Chinese commentary and its English translation.
 
 ## 8. Golden verse at the end
