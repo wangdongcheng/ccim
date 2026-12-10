@@ -111,6 +111,12 @@ For the Alleluia/Gospel Acclamation:
 - After the English Gospel text and before `## 反省 | Reflection`, insert the bold label `**福音译释摘要 | Gospel Commentary**` as part of the Gospel section, not as a new H2. Write a faithful Chinese summary in your own words, followed immediately by its English translation. Keep this separate from the WanYou reflection. Do not reproduce the full commentary verbatim or present the summary as a quotation.
 - Credit the Studium Biblicum, cite the Gospel verses and printed book page range, and link 《福音》 to the same PDF with `#page=N`, where `N` is the verified, one-based PDF viewer page on which the relevant note begins (not the printed page number). For example, Matthew 11:28–30 starts on printed page 109, continues on page 110, and uses `#page=269`. Verify the page number for each passage; do not reuse the example page or guess. If the commentary or start page cannot be verified, flag the gap instead of inventing content or a page number.
 
+## 7b. Gospel commentary correction shorthand
+
+- When the user says `完善 a月b日译释`, use the current year in `Europe/Malta` and normalize the month and day to two digits to locate `src/content/blog/readings/YYYY/MM/DD/index.mdx`.
+- In `**福音译释摘要 | Gospel Commentary**`, proofread the Chinese text supplied by the user. Preserve the original wording and character forms, including Traditional Chinese. Limit changes to correcting garbled characters, unintended line breaks, and formatting. Update the corresponding English translation to faithfully reflect the corrected Chinese text.
+- This shorthand requires explicit `commit to main` authorization before editing. After receiving it, apply the corrections and commit them directly to `main`. Limit the edit to the supplied Chinese commentary and its English translation.
+
 ## 8. Golden verse at the end
 
 - After the complete day's readings, randomly select one **short** sentence from that day's readings as the closing golden verse.
