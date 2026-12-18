@@ -96,6 +96,36 @@ function Get-GospelOcrLines {
     }
 }
 
+function Get-GospelPdfCitations {
+    param([string]$Commentary)
+
+    $linkPattern = '\[(?<label>[^\]\r\n]+)\]\((?<url>https://collection\.catholic\.mt/[^\s)#]+\.pdf)#page=(?<page>\d+)\)(?<suffix>[^\[\r\n]*)'
+    $pagePattern = '(?:第\s*(?<first>\d+)(?:\s*[-–—]\s*(?<last>\d+))?\s*[页頁]|(?:印刷[页頁]\s*(?:\|\s*)?(?:printed\s+pp?\.\s*)?|printed\s+pp?\.\s*)(?<first>\d+)(?:\s*[-–—]\s*(?<last>\d+))?)'
+    foreach ($link in [regex]::Matches($Commentary, $linkPattern)) {
+        $url = $link.Groups['url'].Value
+        if (-not [uri]::UnescapeDataString($url).EndsWith('/09.福音.pdf')) { continue }
+
+        $firstPage = [int]$link.Groups['page'].Value
+        $printed = [regex]::Match($link.Groups['label'].Value, $pagePattern)
+        if (-not $printed.Success) {
+            $printed = [regex]::Match($link.Groups['suffix'].Value, $pagePattern)
+        }
+        if (-not $printed.Success) {
+            throw "《福音》PDF 第 $firstPage 页的引注缺少印刷页码。"
+        }
+
+        $lastPage = $firstPage
+        if ($printed.Groups['last'].Success) {
+            $lastPage += [int]$printed.Groups['last'].Value - [int]$printed.Groups['first'].Value
+        }
+        if ($firstPage -lt 1 -or $lastPage -lt $firstPage) {
+            throw "《福音》PDF 第 $firstPage 页的引注页码范围无效。"
+        }
+
+        [pscustomobject]@{ Url = $url; FirstPage = $firstPage; LastPage = $lastPage }
+    }
+}
+
 function Get-GospelCommentaryOcr {
     param([datetime]$Date, [string]$LocalPdfPath)
 
@@ -107,14 +137,8 @@ function Get-GospelCommentaryOcr {
 
     $reading = Get-Content -LiteralPath $readingPath -Raw -Encoding UTF8
     $commentary = [regex]::Match($reading, '(?ms)^\*\*福音译释摘要 \| Gospel Commentary\*\*\s*(?<body>.*?)^## ')
-    $citation = [regex]::Match($commentary.Groups['body'].Value, '\[《福音》\]\((?<url>https://collection\.catholic\.mt/[^\s)#]+\.pdf)#page=(?<page>\d+)\)\s*第\s*(?<first>\d+)(?:\s*[-–—]\s*(?<last>\d+))?\s*页')
-    if (-not $citation.Success) { throw '当天译释没有可用的《福音》PDF 页码引注。' }
-
-    $firstPage = [int]$citation.Groups['page'].Value
-    $lastPage = $firstPage
-    if ($citation.Groups['last'].Success) {
-        $lastPage += [int]$citation.Groups['last'].Value - [int]$citation.Groups['first'].Value
-    }
+    $citations = @(Get-GospelPdfCitations -Commentary $commentary.Groups['body'].Value)
+    if (-not $citations.Count) { throw '当天译释没有可用的《福音》PDF 页码引注。' }
 
     if ($LocalPdfPath) {
         $pdfPath = (Resolve-Path -LiteralPath $LocalPdfPath).ProviderPath
@@ -124,7 +148,7 @@ function Get-GospelCommentaryOcr {
         if (-not (Test-Path -LiteralPath $pdfPath -PathType Leaf)) {
             $downloadPath = [IO.Path]::GetTempFileName()
             try {
-                Invoke-WebRequest -Uri $citation.Groups['url'].Value -UseBasicParsing -TimeoutSec 120 -OutFile $downloadPath
+                Invoke-WebRequest -Uri $citations[0].Url -UseBasicParsing -TimeoutSec 120 -OutFile $downloadPath
                 Move-Item -LiteralPath $downloadPath -Destination $pdfPath
             }
             finally {
@@ -133,10 +157,13 @@ function Get-GospelCommentaryOcr {
         }
     }
 
-    $lines = @(Get-GospelOcrLines -PdfPath $pdfPath -FirstPage $firstPage -LastPage $lastPage)
+    $lines = @(foreach ($citation in $citations) {
+        Get-GospelOcrLines -PdfPath $pdfPath -FirstPage $citation.FirstPage -LastPage $citation.LastPage
+    })
     if (-not $lines.Count) { throw '指定页面没有识别到文字。' }
 
-    Write-Host "《福音》PDF 第 $firstPage–$lastPage 页。请按原书辨认注释的起止行。"
+    $pageRanges = ($citations | ForEach-Object { "$($_.FirstPage)–$($_.LastPage)" }) -join '、'
+    Write-Host "《福音》PDF 第 $pageRanges 页。请按原书辨认注释的起止行。"
     for ($i = 0; $i -lt $lines.Count; $i++) {
         Write-Host ('{0,3} [PDF {1}] {2}' -f ($i + 1), $lines[$i].Page, $lines[$i].Text)
     }
