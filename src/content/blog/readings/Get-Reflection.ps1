@@ -208,9 +208,12 @@ foreach ($source in $sources) {
     }
 }
 
+# 暂停获取福音译释（OCR）。
+<#
 try {
     Get-GospelCommentaryOcr -Date $date -LocalPdfPath $GospelPdfPath
 }
 catch {
     Write-Error -ErrorAction Continue -Message ("福音译释获取失败。{0}" -f $_.Exception.Message)
 }
+#>
